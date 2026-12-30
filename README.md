@@ -1,6 +1,8 @@
 # Fedora Kernel with HDMI 2.1 FRL and FreeSync
 
-Builds of Fedora 44's stable kernel (Linux 7.2 and newer) with two small AMDGPU fixes that make HDMI 2.1 work out of the box, including FreeSync/VRR. Intended as a stopgap until both changes are in Fedora's kernel.
+Builds of Fedora 45's stable kernel (Linux 7.2 and newer) with two small AMDGPU fixes that make HDMI 2.1 work out of the box, including FreeSync/VRR. Intended as a stopgap until both changes are in Fedora's kernel.
+
+> **Linux 7.4 includes both fixes.** This repository only covers Linux 7.2 and 7.3 and will be retired once Fedora ships 7.4. `dnf upgrade` then moves you to the stock kernel automatically.
 
 Since Linux 7.2, the kernel ships native AMD HDMI 2.1 FRL (Fixed Rate Link) support, but:
 
@@ -13,12 +15,12 @@ Each kernel series has its own patch set in `patches/<major.minor>/` (`patches/7
 
 | Patch | Description | Upstream |
 |-------|-------------|----------|
-| `0001-drm-amd-display-parse-amd-vsdb-for-hdmi-frl-sinks.patch` | Use `dc_is_hdmi_signal()` so FreeSync is detected on FRL links | Same change as Tomasz Pakuła's "Switch to signal type helper functions from DC" (`Lawstorant/linux` `hdmi-7.2`); not in mainline yet |
-| `0002-drm-amd-display-enable-hdmi-frl-by-default.patch` | Add `DC_FRL_MASK` to the default `dcfeaturemask` (`0x402`) | Backport of AMD's reviewed [patch](https://ratatoskr.run/amd-gfx/2026/08/17470579/t), expected in Linux 7.4 |
+| `0001-drm-amd-display-parse-amd-vsdb-for-hdmi-frl-sinks.patch` | Use `dc_is_hdmi_signal()` so FreeSync is detected on FRL links | Same change as Tomasz Pakuła's "Switch to signal type helper functions from DC" (`Lawstorant/linux` `hdmi-7.2`); equivalent fix in Linux 7.4 |
+| `0002-drm-amd-display-enable-hdmi-frl-by-default.patch` | Add `DC_FRL_MASK` to the default `dcfeaturemask` (`0x402`) | Backport of AMD's reviewed [patch](https://ratatoskr.run/amd-gfx/2026/08/17470579/t), included in Linux 7.4 |
 
 Setting `amdgpu.dcfeaturemask` explicitly still overrides the default, e.g. `amdgpu.dcfeaturemask=0x2` turns FRL off again.
 
-Not included: HDMI Forum VRR (VTEM) and ALLM. Displays that only support HDMI Forum VRR without FreeSync get no VRR until AMD's HDMI VRR/ALLM series lands (expected in Linux 7.4).
+Not included: HDMI Forum VRR (VTEM) and ALLM. Displays that only support HDMI Forum VRR without FreeSync get no VRR with these kernels; Linux 7.4 adds HDMI Forum VRR support to amdgpu.
 
 Builds for Linux 7.1 used a squashed compatibility patch from [mkopec/linux hdmi_frl](https://github.com/mkopec/linux/tree/hdmi_frl); it was retired with Linux 7.2 and is still available in the git history.
 
@@ -30,7 +32,7 @@ Since Linux 7.2, `CONFIG_HSA_AMD_P2P` no longer depends on `CONFIG_DMABUF_MOVE_N
 
 ### From COPR (Recommended)
 
-Builds are published for Fedora 44 only. Fedora 43 already ships Linux 7.2 and is close to end of life; its old Linux 7.1 builds were removed.
+Builds are published for Fedora 45 and Fedora 44. Both are built from the Fedora 45 kernel source, so on Fedora 44 the release number follows Fedora 45 (e.g. `7.3.11-300.hdmi.frl.fc44`). Fedora 44 builds stop when it reaches end of life.
 
 ```bash
 # Enable the COPR repository
@@ -60,11 +62,11 @@ sudo dnf install rpm-build rpmdevtools koji cpio
 git clone https://github.com/sneed/fedora-kernel-hdmi-frl.git
 cd fedora-kernel-hdmi-frl
 
-# Build the SRPM for the newest Fedora 44 kernel
+# Build the SRPM for the newest Fedora 45 kernel
 ./build.sh
 
 # Or pin a kernel
-KERNEL_NVR=kernel-7.2.8-200.fc44 ./build.sh
+KERNEL_NVR=kernel-7.3.11-300.fc45 ./build.sh
 
 # Install the resulting SRPM or build locally
 rpmbuild --rebuild kernel-*.src.rpm

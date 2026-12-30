@@ -3,7 +3,7 @@
 # Downloads kernel SRPM from Koji, applies the FRL patches for its Linux series, builds patched SRPM
 set -euo pipefail
 
-FEDORA_VERSION="${FEDORA_VERSION:-44}"
+FEDORA_VERSION="${FEDORA_VERSION:-45}"
 KERNEL_NVR="${KERNEL_NVR:-}"
 MIN_KERNEL_VERSION="7.2.0"
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"

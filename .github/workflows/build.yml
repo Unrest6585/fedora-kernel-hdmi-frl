@@ -28,13 +28,13 @@ permissions:
 
 env:
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: 'true'
-  FEDORA_VERSION: '44'
+  FEDORA_VERSION: '45'
 
 jobs:
   check-kernel:
     runs-on: ubuntu-latest
     container:
-      image: fedora:44
+      image: fedora:45
     outputs:
       nvr: ${{ steps.check.outputs.nvr }}
       should_build: ${{ steps.check.outputs.should_build }}
@@ -145,7 +145,7 @@ jobs:
             release_suffix: '.hdmi.frl'
             state_file: state/last_nvr_default
     container:
-      image: fedora:44
+      image: fedora:45
     steps:
       - name: Install dependencies
         run: |
@@ -245,6 +245,7 @@ jobs:
         run: |
           copr-cli build "${{ matrix.copr_project }}" "${PATCHED_SRPM}" \
             --chroot fedora-${{ env.FEDORA_VERSION }}-x86_64 \
+            --chroot fedora-44-x86_64 \
             --timeout 25200 \
             --nowait
 
